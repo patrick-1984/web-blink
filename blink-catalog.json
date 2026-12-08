@@ -274,6 +274,29 @@
           "browserRecipeComplete": true
         }
       }
+    },
+    {
+      "id": "fabric",
+      "version": "0.1.0",
+      "descriptor": "blinks/fabric/0.1.0/weblink.json",
+      "sha256": "8ee529a500285d4a9a4059255d5eba693b935df6bc080a35ff714cc52c49022b",
+      "x-blink-ext": {
+        "discovery": {
+          "version": 1,
+          "title": "fabric",
+          "hosts": [
+            "app.fabric.microsoft.com",
+            "onelake.dfs.fabric.microsoft.com"
+          ],
+          "operations": [
+            "onelakeGetUserAccess",
+            "onelakeListPaths",
+            "onelakePreviewQuery"
+          ],
+          "authKind": "bearer-storage",
+          "browserRecipeComplete": false
+        }
+      }
     }
   ]
 }

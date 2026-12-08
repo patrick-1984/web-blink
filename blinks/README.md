@@ -35,6 +35,9 @@ National Weather Service alerts. These three are public and read-only, and are a
 operations, learned from a recording). Add it with `blink add claude-console`; it uses your signed-in browser, and
 your workspace, organization and Console header values are private variables (no account data is included). Its identity
 read confirms the workspace vault, not the signed-in person: record a current-user read before using its writes.
+[fabric/0.1.0](fabric/0.1.0/weblink.json) (experimental, read-only) lists OneLake lakehouse schemas and tables and
+previews a table's columns (3 operations). It uses a bearer token from your signed-in Fabric tab; the sign-in recipe is
+account-specific and not shipped, so add your own MSAL `sessionStorage` key first. No tenant data is included.
 `x-blink-display` (execution schema 1.4.0) gives a read's terminal table its rows, labels and formats; it never
 changes a request.
 

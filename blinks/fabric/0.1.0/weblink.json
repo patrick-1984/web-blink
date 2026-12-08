@@ -1,0 +1,16 @@
+{
+ "$schema": "urn:web-blink:schema:weblink:1",
+ "schemaVersion": 1,
+ "id": "fabric",
+ "version": "0.1.0",
+ "name": "Microsoft Fabric (OneLake lakehouse structure)",
+ "description": "Experimental. Read-only OneLake operations used by the Fabric lakehouse explorer: list Tables/schemas/Files folders, the signed-in user's OneLake access, and a preview query whose Arrow stream gives a table's column schema fast (~0.3-3 s) without a SQL endpoint. Token audience https://storage.azure.com. The sign-in recipe is account-specific and not shipped (auth.storage is empty). No tenant data is included.",
+ "artifacts": [
+  {
+   "role": "openapi",
+   "path": "openapi.json",
+   "sha256": "b19756d99f4779af1c998de735ebaeb06f8174d6af3234df3e85f3dee81dedb3",
+   "mediaType": "application/json"
+  }
+ ]
+}
