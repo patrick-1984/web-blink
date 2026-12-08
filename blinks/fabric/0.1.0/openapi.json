@@ -1,0 +1,201 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "fabric",
+  "version": "0.1.0"
+ },
+ "servers": [
+  {
+   "url": "https://onelake.dfs.fabric.microsoft.com"
+  }
+ ],
+ "x-blink-service": {
+  "id": "fabric",
+  "version": "0.1.0",
+  "requestedOrigins": [
+   "https://onelake.dfs.fabric.microsoft.com"
+  ],
+  "appOrigin": "https://app.fabric.microsoft.com",
+  "auth": {
+   "kind": "bearer-storage",
+   "storage": [],
+   "probe": "onelakeGetUserAccess"
+  },
+  "exec": {
+   "allowed": [
+    "in_page"
+   ],
+   "preferred": "in_page"
+  },
+  "history": [
+   {
+    "version": "0.1.0",
+    "date": "2026-11-24",
+    "note": "Read-only OneLake operations observed in the lakehouse explorer (Playwright capture). Token audience https://storage.azure.com (also obtainable with az account get-access-token --resource https://storage.azure.com). Verified live by direct calls with an Azure CLI token: table listing, column schema of schema-enabled and schema-less lakehouses. Authentication storage recipe pending."
+   }
+  ]
+ },
+ "paths": {
+  "/{workspaceId}": {
+   "get": {
+    "operationId": "onelakeListPaths",
+    "summary": "List a lakehouse folder (Tables, Tables/<schema>, Files) through the OneLake DFS API",
+    "x-blink-effect": "read",
+    "x-blink-verified": [
+     "direct-call"
+    ],
+    "parameters": [
+     {
+      "name": "workspaceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "resource",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "always 'filesystem'"
+     },
+     {
+      "name": "recursive",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "'false' for one level"
+     },
+     {
+      "name": "directory",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "<lakehouseId>/Tables, <lakehouseId>/Tables/<schema> or <lakehouseId>/Files"
+     },
+     {
+      "name": "continuation",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "getShortcutMetadata",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "JSON {paths:[{name,isDirectory,lastModified,...}]}; schema-enabled lakehouses list schema folders under Tables"
+     }
+    },
+    "x-blink-notes": "Observed in capture and verified by direct call. Needs header x-ms-version for direct calls."
+   }
+  },
+  "/v1.0/workspaces/{workspaceId}/artifacts/{artifactId}/security/userAccess": {
+   "get": {
+    "operationId": "onelakeGetUserAccess",
+    "summary": "The signed-in user's OneLake access on a lakehouse",
+    "x-blink-effect": "read",
+    "x-blink-verified": [
+     "capture"
+    ],
+    "parameters": [
+     {
+      "name": "workspaceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artifactId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Observed response in capture"
+     }
+    },
+    "x-blink-notes": "Used as the identity/authentication probe."
+   }
+  },
+  "/v1.0/workspaces/{workspaceId}/artifacts/{artifactId}/query": {
+   "post": {
+    "operationId": "onelakePreviewQuery",
+    "summary": "Preview rows of one Delta table; the Arrow stream carries the column schema",
+    "x-blink-effect": "read",
+    "x-blink-verified": [
+     "capture",
+     "direct-call"
+    ],
+    "parameters": [
+     {
+      "name": "workspaceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "artifactId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "statement"
+        ],
+        "properties": {
+         "statement": {
+          "type": "string",
+          "description": "Only 'SELECT TOP <n> * FROM <schema>/<table>' (schema-enabled) or 'SELECT TOP <n> * FROM <table>'; n >= 1. Aggregates, column lists and TOP 0 are refused (QueryFeatureInvalidStatement / QueryFeatureRowCountOutOfBound)."
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Apache Arrow IPC stream: schema message, then record batches"
+     },
+     "400": {
+      "description": "QueryFeature* error JSON {code,message}"
+     }
+    },
+    "x-blink-notes": "Returns data rows: for schema discovery request TOP 1 and discard the batch. POST but read-only."
+   }
+  }
+ }
+}
